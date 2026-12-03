@@ -122,6 +122,7 @@ main,header,footer{position:relative;z-index:2}
 .console .bar i:first-child{background:#F87171}.console .bar i:nth-child(2){background:var(--amber)}.console .bar i:nth-child(3){background:var(--green)}
 .live{color:var(--green)}
 .lens-stage{position:relative;height:340px;cursor:crosshair}
+.hero-portrait{display:block;width:100%;height:auto;aspect-ratio:912/900;object-fit:cover;object-position:50% 30%;border-radius:inherit;border-end-start-radius:0;border-end-end-radius:0}
 #core,#chev,#lens{position:absolute;inset:0;width:100%;height:100%}
 .legend{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 16px;padding:12px 16px;border-block-start:1px solid var(--line);font-family:var(--mono);font-size:.62rem;letter-spacing:.12em;color:var(--muted)}
 .legend span::before{content:"■";margin-inline-end:6px}
@@ -448,7 +449,6 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
     <div class="wrap hero-grid">
       <div>
         <div class="id-row rise">
-          <div class="avatar-static sa-live"><img src="shahram-asadi.jpg" alt="Shahram Asadi, AI Solutions and Security Leader, Toronto" width="112" height="112"></div>
           <div>
             <span class="chip"><i class="dot"></i>AI SOLUTIONS · SECURITY · TORONTO, ON</span>
             <h1><span class="grad">Shahram Asadi</span></h1>
@@ -472,11 +472,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
       </div>
 
       <div class="panel console tilt rise" style="animation-delay:.3s" data-tilt>
-        <div class="bar"><span><i></i><i></i><i></i>RAG // KNOWLEDGE_GRAPH</span><span class="live">● LIVE</span></div>
-        <div class="lens-stage">
-          <canvas id="core" role="img" aria-label="Animation: PDF, Excel and drawing files are read into a rotating 3D knowledge graph; a question lights a path across it and the AI advisor replies with a cited answer"></canvas>
-        </div>
-        <div class="legend"><span class="l-raw">DOCUMENTS</span><span class="l-ai">KNOWLEDGE GRAPH</span><span class="l-hum">QUERY PATH</span><span class="l-ok">CITED ANSWER</span></div>
+        <img class="hero-portrait" src="shahram-asadi-portrait.jpg" alt="Shahram Asadi, AI Solutions and Security Leader, Toronto" width="912" height="900" fetchpriority="high">
         <div class="readouts">
           <div><small>AI_IN_PRODUCTION</small><b class="ok">● 9 SOLUTIONS</b></div>
           <div><small>HUMAN_REVIEW</small><b class="cy">● ENFORCED</b></div>
@@ -983,92 +979,6 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
   window.addEventListener('resize',size); frame();
   })();
 
-  var SHAPE='sphere';
-  var cv=d.getElementById('core'); if(!cv||!cv.getContext) return;
-  var ctx=cv.getContext('2d'), W, H, dpr=Math.min(window.devicePixelRatio||1,2), mx=0, my=0, run=true, last=performance.now(), T=0;
-  var MONO='"Cascadia Code","JetBrains Mono",Consolas,monospace';
-  function rgba(c,a){ return 'rgba('+c+','+Math.max(0,Math.min(1,a))+')'; }
-  var CY='34,211,238', AM='245,158,11', GR='52,211,153', SL='148,163,184', VI='167,139,250', TX='226,232,240';
-  function label(t,x,y,c,al,align,sz){ ctx.font='600 '+(sz||10)+'px '+MONO; ctx.textAlign=align||'center'; ctx.textBaseline='middle'; ctx.fillStyle=rgba(c,al); ctx.fillText(t,x,y); }
-  function rect(x,y,w,h){ ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+w,y); ctx.lineTo(x+w,y+h); ctx.lineTo(x,y+h); ctx.closePath(); }
-  function dot(x,y,r,c){ ctx.fillStyle=c; ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill(); }
-  function ease(x){ x=Math.max(0,Math.min(1,x)); return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2; }
-  /* option A: documents -> knowledge graph -> cited answer (RAG); graph shape set by SHAPE */
-  var GC=.51, CYC=8, STILL=6.2, N3=[], NODES=[], LINKS=[], PATH=[], CH=[], is3d=false;
-  var seed=11; function rnd(){ seed=(seed*16807)%2147483647; return (seed-1)/2147483646; }
-  function addLink(i,j){ if(i!==j && !LINKS.some(function(l){return (l[0]===i&&l[1]===j)||(l[0]===j&&l[1]===i);})) LINKS.push([i,j]); }
-  function knn(pts,k){ for(var i=0;i<pts.length;i++){ var ds=pts.map(function(p,j){ var s=0; for(var q=0;q<p.length;q++) s+=(p[q]-pts[i][q])*(p[q]-pts[i][q]); return [s,j]; }).sort(function(a,b){return a[0]-b[0];}); for(var m=1;m<=k;m++) addLink(i,ds[m][1]); } }
-  if(SHAPE==='sphere'){ is3d=true; for(var i=0;i<42;i++){ var y=1-2*(i+.5)/42, r=Math.sqrt(1-y*y), a=i*2.39996; N3.push([Math.cos(a)*r,y,Math.sin(a)*r]); } knn(N3,3); N3.forEach(function(){ NODES.push({}); }); }
-  else if(SHAPE==='brain'){ var pts=[];
-    for(var i=0;i<30;i++){ var th=Math.PI*(1.02+i/29*.96)*1; var rr=1+.06*Math.sin(i*1.9); pts.push([Math.cos(th)*rr,Math.sin(th)*.78*rr]); }          // top dome
-    for(var i=1;i<9;i++){ var x=-1.02+i*.23; pts.push([x,.05+.18*Math.sin(i/9*Math.PI)+(x>.3?.1:0)]); }                                                    // underside
-    pts.push([.42,.42],[.5,.62]);                                                                                                                              // stem
-    for(var g=0;g<3;g++) for(var i=0;i<6;i++){ var x=-.72+i*.29; pts.push([x,-.6+g*.22+.07*Math.sin(i*2.1+g)]); }                                              // gyri
-    NODES=pts.map(function(p){ return {u:.51+p[0]*.2, v:.6+p[1]*.42}; }); knn(pts,3); }
-  else if(SHAPE==='hex'){ var pts=[], s=.18; for(var q=-3;q<=3;q++) for(var r=-3;r<=3;r++){ if(Math.abs(q+r)>3) continue; pts.push([s*(q+r/2),s*r*.866]); }
-    NODES=pts.map(function(p){ return {u:.51+p[0]*.36, v:.5+p[1]*.62}; }); for(var i=0;i<pts.length;i++) for(var j=i+1;j<pts.length;j++) if(Math.hypot(pts[i][0]-pts[j][0],pts[i][1]-pts[j][1])<s*1.05) addLink(i,j); }
-  else { var L=[3,5,6,5,3], col=[]; var LCOL=col; L.forEach(function(n,c){ col.push([]); for(var k=0;k<n;k++){ col[c].push(NODES.length); NODES.push({u:.33+c*.09, v:.5+(k-(n-1)/2)*.13}); } });
-    for(var c=0;c<L.length-1;c++) col[c].forEach(function(a){ col[c+1].forEach(function(b){ addLink(a,b); }); }); }
-  NODES.forEach(function(n){ n.ph=rnd()*6; n.z=(rnd()-.5)*1.6; });
-  var tilt3=(SHAPE==='brain');
-  function base(i){ return is3d?[N3[i][0],N3[i][1]]:[NODES[i].u,NODES[i].v]; }
-  (function(){ var s=0,g=0; for(var i=0;i<NODES.length;i++){ var b=base(i), bs=base(s), bg=base(g); if(b[0]+Math.abs(b[1]-(is3d?.3:.62))*.3<bs[0]+Math.abs(bs[1]-(is3d?.3:.62))*.3) s=i; if(b[0]-Math.abs(b[1]-(is3d?-.1:.45))*.3>bg[0]-Math.abs(bg[1]-(is3d?-.1:.45))*.3) g=i; }
-    var prev={}, Q=[s]; prev[s]=-1; while(Q.length){ var c=Q.shift(); if(c===g) break; LINKS.forEach(function(l){ var o=l[0]===c?l[1]:l[1]===c?l[0]:-1; if(o>=0 && !(o in prev)){ prev[o]=c; Q.push(o); } }); }
-    if(g in prev){ for(var c=g;c!==-1;c=prev[c]) PATH.unshift(c); } else PATH=[s]; })();
-  if(SHAPE==='layers'){ var pick=[1,1,3,2,1]; PATH=LCOL.map(function(cl,i){ return cl[pick[i]]; }); }
-  for(var i=0;i<18;i++) CH.push({doc:i%3, node:(i*7)%NODES.length, t0:.3+i*.11});
-  var DOCS=[['PDF','248,113,113'],['XLSX',GR],['DWG','96,165,250']];
-  function rrect(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r); ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h); ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r); ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y); ctx.closePath(); }
-  function gx(u){ var k=W<480?.82:1; return W*(GC+(u-.51)*k); }
-  function nodePos(){ GC=W<480?.47:.51;
-    if(tilt3){ var ay=Math.sin(T*.35)*.32+mx*.8, ax=Math.sin(T*.23)*.1+my*.45, ca=Math.cos(ay), sa=Math.sin(ay), cb=Math.cos(ax), sb=Math.sin(ax);
-      return NODES.map(function(n){ var X=(n.u-.51)/.2, Y=(n.v-.6)/.42*.78, Z=n.z*.45, x=X*ca+Z*sa, z=-X*sa+Z*ca, y=Y*cb-z*sb; z=Y*sb+z*cb; var k=3/(3-z);
-        return [gx(.51+x*.2*k)+Math.sin(T*.6+n.ph)*2, H*(.6+y/.78*.42*k)+Math.cos(T*.5+n.ph)*2, Math.max(-1,Math.min(1,z/1.1))]; }); }
-    if(!is3d) return NODES.map(function(n){ return [gx(n.u)+Math.sin(T*.6+n.ph)*3, H*n.v+Math.cos(T*.5+n.ph)*3, 0]; });
-    var a=T*.25+mx*.8, ca=Math.cos(a), sa=Math.sin(a), tx=.3+my*.4, ct=Math.cos(tx), st=Math.sin(tx), R=Math.min(W*(W<480?.16:.19),H*.36);
-    return N3.map(function(p){ var x=p[0]*ca+p[2]*sa, z=-p[0]*sa+p[2]*ca, y=p[1]*ct-z*st; z=p[1]*st+z*ct; var k=2.6/(2.6-z*.5); return [W*GC+x*R*k, H*.47+y*R*k, z]; }); }
-  function draw(){
-    var c=T%CYC; ctx.clearRect(0,0,W,H);
-    var dx=W*.05, dw=Math.max(36,W*.085), dh=H*.2;
-    // typed document icons
-    for(var k=0;k<3;k++){ var y=H*.13+k*H*.26, fold=dw*.28, dc=DOCS[k][1];
-      ctx.beginPath(); ctx.moveTo(dx,y); ctx.lineTo(dx+dw-fold,y); ctx.lineTo(dx+dw,y+fold); ctx.lineTo(dx+dw,y+dh); ctx.lineTo(dx,y+dh); ctx.closePath(); ctx.fillStyle='rgba(15,23,42,.95)'; ctx.fill(); ctx.strokeStyle=rgba(SL,.5); ctx.lineWidth=1; ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(dx+dw-fold,y); ctx.lineTo(dx+dw-fold,y+fold); ctx.lineTo(dx+dw,y+fold); ctx.stroke();
-      for(var l=0;l<3;l++){ ctx.strokeStyle=rgba(SL,.3); ctx.beginPath(); ctx.moveTo(dx+6,y+fold+6+l*7); ctx.lineTo(dx+dw-8-(l%2)*7,y+fold+6+l*7); ctx.stroke(); }
-      ctx.fillStyle=rgba(dc,.95); rect(dx+4,y+dh-17,dw-8,12); ctx.fill(); label(DOCS[k][0],dx+dw/2,y+dh-11,'6,9,15',1,'center',8);
-      var sc=(c-.2-k*.35)/1.1; if(sc>0&&sc<1){ ctx.strokeStyle=rgba(CY,.9); ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(dx-3,y+dh*sc); ctx.lineTo(dx+dw+3,y+dh*sc); ctx.stroke(); } }
-    label('DOCUMENTS',dx+dw/2,H*.93,SL,.8);
-    // graph
-    var P=nodePos(), lit=NODES.map(function(){return 0;});
-    CH.forEach(function(ch){ var u=(c-ch.t0)/1.2; if(u>=1) lit[ch.node]=Math.max(lit[ch.node],Math.max(0,1-(c-ch.t0-1.2)/2.5)*.8+.2); });
-    var q=Math.max(0,(c-3.4)/1.8), dep=function(i){ return (is3d||tilt3)?.35+(P[i][2]+1)*.33:1; };
-    ctx.lineWidth=1; LINKS.forEach(function(l){ ctx.strokeStyle=rgba(CY,.15*Math.min(dep(l[0]),dep(l[1]))); ctx.beginPath(); ctx.moveTo(P[l[0]][0],P[l[0]][1]); ctx.lineTo(P[l[1]][0],P[l[1]][1]); ctx.stroke(); });
-    var steps=(PATH.length-1)*Math.min(1,q);
-    ctx.lineWidth=2.5; for(var i=0;i<PATH.length-1;i++){ var f=Math.max(0,Math.min(1,steps-i)); if(f<=0) break; var A=P[PATH[i]],B=P[PATH[i+1]];
-      ctx.strokeStyle=rgba(AM,.9); ctx.beginPath(); ctx.moveTo(A[0],A[1]); ctx.lineTo(A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f); ctx.stroke(); }
-    P.forEach(function(p,i){ var onp=PATH.indexOf(i)>=0&&PATH.indexOf(i)<=steps+.01&&q>0, de=dep(i); dot(p[0],p[1],onp?5:(2.2+lit[i]*2.5)*((is3d||tilt3)?.7+de*.4:1),onp?rgba(AM,1):rgba(CY,(.3+lit[i]*.65)*de)); });
-    label('KNOWLEDGE GRAPH',W*GC,H*.93,CY,.85);
-    CH.forEach(function(ch){ var u=(c-ch.t0)/1.2; if(u<=0||u>=1) return; var y0=H*.13+ch.doc*H*.26+dh/2, x0=dx+dw, e=ease(u), tp=P[ch.node];
-      var x=x0+(tp[0]-x0)*e, y=y0+(tp[1]-y0)*e-Math.sin(u*Math.PI)*20; ctx.fillStyle=rgba(DOCS[ch.doc][1],.95); rect(x-3,y-3,6,6); ctx.fill(); });
-    // query + chat answer bubble
-    if(c>3.1){ var qa=Math.min(1,(c-3.1)/.4)*Math.max(0,Math.min(1,(CYC-.3-c)/.4)); label('? QUERY',P[PATH[0]][0],P[PATH[0]][1]-16,AM,qa); }
-    var a=Math.max(0,Math.min(1,(c-5.3)/.5))*Math.max(0,Math.min(1,(CYC-.3-c)/.4));
-    var aw=Math.max(96,Math.min(W*.24,170)), ax=W-aw-8, ah=Math.min(H*.36,118), ay=H*.47-ah/2+(1-a)*8;
-    rrect(ax,ay,aw,ah,12); ctx.fillStyle='rgba(15,23,42,'+(.35+a*.6)+')'; ctx.fill(); ctx.strokeStyle=rgba(a>0?GR:SL,.25+a*.65); ctx.lineWidth=1.5; ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(ax+1,ay+ah*.55); ctx.lineTo(ax-9,ay+ah*.66); ctx.lineTo(ax+1,ay+ah*.72); ctx.fillStyle='rgba(15,23,42,'+(.35+a*.6)+')'; ctx.fill(); ctx.strokeStyle=rgba(a>0?GR:SL,.25+a*.65); ctx.stroke();
-    dot(ax+14,ay+15,4,rgba(CY,.4+a*.6)); label('AI ADVISOR',ax+24,ay+15,TX,.4+a*.5,'left',8);
-    if(c>5.3) for(var l=0;l<3;l++){ var lw=(aw-26)*[1,.82,.55][l]*Math.min(1,Math.max(0,(c-5.5-l*.25)/.4)); ctx.strokeStyle=rgba(TX,.6*a); ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(ax+13,ay+34+l*13); ctx.lineTo(ax+13+lw,ay+34+l*13); ctx.stroke(); }
-    else { for(var l=0;l<3;l++) dot(ax+16+l*9,ay+40,2.2,rgba(SL,c>4.6?.4+.5*Math.abs(Math.sin(T*5+l)):.25)); }
-    if(a>0){ label(aw<120?'✓ 3 SOURCES':'✓ CITED · 3 SOURCES',ax+13,ay+ah-14,GR,a,'left',8); var E=P[PATH[PATH.length-1]]; ctx.strokeStyle=rgba(GR,a*.7); ctx.setLineDash([4,4]); ctx.beginPath(); ctx.moveTo(E[0],E[1]); ctx.lineTo(ax-9,ay+ah*.66); ctx.stroke(); ctx.setLineDash([]); }
-    label('ANSWER',ax+aw/2,H*.93,GR,.85);
-  }
-  function frame(now){ var t=now||performance.now(), dt=Math.min(.05,(t-last)/1000); last=t; T+=dt; draw(); if(!reduce && run) requestAnimationFrame(frame); }
-  function size(){ var b=cv.getBoundingClientRect(); W=b.width; H=b.height; cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); if(typeof layout==='function') layout(); }
-  size(); if(reduce){ T=STILL; draw(); } else frame();
-  if('IntersectionObserver' in window && !reduce) new IntersectionObserver(function(es){ var v=es[0].isIntersecting; if(v && !run){ run=true; last=performance.now(); requestAnimationFrame(frame); } run=v; }).observe(cv);
-  var host=cv.parentNode;
-  if(fine && !reduce){ host.addEventListener('mousemove',function(e){ var r=host.getBoundingClientRect(); mx=(e.clientX-r.left)/r.width-.5; my=(e.clientY-r.top)/r.height-.5; }); host.addEventListener('mouseleave',function(){ mx=0; my=0; }); }
-  window.addEventListener('resize',function(){ size(); if(reduce) draw(); });
 })();
 </script>
 <script>
